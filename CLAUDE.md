@@ -80,31 +80,7 @@ cd backend && npm run build
 cd frontend && npm run build
 ```
 
----
 
-## Git Remotes
-
-The repository is pushed to two GitHub remotes:
-- **origin** → `https://github.com/preetykumar/CSM-Dashboard.git` (personal repo, triggers Cloud Build → Cloud Run)
-- **dequelabs** → `https://github.com/dequelabs/CustomerTeamPortal.git` (org repo)
-
-**ALWAYS push to BOTH remotes after every commit on main.** Push to `origin` first (it triggers production deploy), then push to `dequelabs`:
-```bash
-git push origin main      # personal repo (triggers production deploy)
-git push dequelabs main   # org repo
-```
-
-**Note:** `dequelabs/main` is protected by a branch rule requiring pull requests — direct `git push dequelabs main` will be rejected with `GH013: Repository rule violations`. When that happens, push a sync branch and open a PR via the URL GitHub returns (the `gh` CLI is NOT installed on this machine):
-```bash
-# Push a sync branch (GitHub will print the PR URL in the output)
-git push dequelabs main:sync-from-origin-$(date +%Y%m%d)
-# Output includes: "Create a pull request for 'sync-from-origin-YYYYMMDD' on GitHub by visiting:
-#                   https://github.com/dequelabs/CustomerTeamPortal/pull/new/sync-from-origin-YYYYMMDD"
-# Share that URL with the user — they open and merge the PR via the web UI.
-```
-If a sync branch already exists from an earlier sync today, append `-N` to the suffix (e.g. `-2`) so the new push doesn't fast-forward the older branch.
-
----
 
 ## Production Deployment (Google Cloud Run)
 
