@@ -11,6 +11,8 @@ vi.mock("../services/api", () => ({
   fetchAllAmplitudeSummaries: vi.fn(),
   fetchAmplitudeUsageByOrg: vi.fn(),
   fetchAccountsWithSubscriptions: vi.fn(),
+  fetchEnterpriseSubscriptionsById: vi.fn(),
+  fetchEnterpriseSubscriptionsByName: vi.fn(),
 }));
 
 // Import mocked functions
@@ -20,6 +22,7 @@ import {
   fetchAllAmplitudeSummaries,
   fetchAmplitudeUsageByOrg,
   fetchAccountsWithSubscriptions,
+  fetchEnterpriseSubscriptionsByName,
 } from "../services/api";
 
 const mockOrganizations = [
@@ -89,7 +92,7 @@ describe("CustomerUsageView", () => {
       const { container } = render(<CustomerUsageView />);
 
       await waitFor(() => {
-        expect(screen.getByText("Aggregate Usage (All Organizations)")).toBeInTheDocument();
+        expect(screen.getByText("Acme Corp")).toBeInTheDocument();
       });
 
       const results = await axe(container);
@@ -222,25 +225,20 @@ describe("CustomerUsageView", () => {
       render(<CustomerUsageView />);
 
       await waitFor(() => {
-        expect(screen.getByText("Aggregate Usage (All Organizations)")).toBeInTheDocument();
+        expect(screen.getByText("Acme Corp")).toBeInTheDocument();
       });
 
-      // Check h2 headings
+      // The view's section heading is its single h2 (the page supplies the h1)
       const h2s = screen.getAllByRole("heading", { level: 2 });
-      expect(h2s.length).toBeGreaterThanOrEqual(2);
-      expect(h2s[0]).toHaveTextContent("Aggregate Usage");
-      expect(h2s[1]).toHaveTextContent("Usage by Customer");
-
-      // Check h3 headings for product cards
-      const h3s = screen.getAllByRole("heading", { level: 3 });
-      expect(h3s.length).toBeGreaterThan(0);
+      expect(h2s).toHaveLength(1);
+      expect(h2s[0]).toHaveTextContent("Usage by Customer");
     });
 
     it("should not skip heading levels", async () => {
       render(<CustomerUsageView />);
 
       await waitFor(() => {
-        expect(screen.getByText("Aggregate Usage (All Organizations)")).toBeInTheDocument();
+        expect(screen.getByText("Acme Corp")).toBeInTheDocument();
       });
 
       const headings = screen.getAllByRole("heading");
@@ -275,11 +273,18 @@ describe("CustomerUsageView", () => {
         expect(screen.getByText("Acme Corp")).toBeInTheDocument();
       });
 
-      // Tab through to customer buttons
-      await user.tab(); // search input
-      await user.tab(); // first customer button
-
+      const searchInput = screen.getByPlaceholderText("Search customers...");
       const acmeButton = screen.getByRole("button", { name: /acme corp/i });
+
+      // Tab order follows the visual order: search input, pagination controls, then the customer list.
+      // Assert the customer button is reachable by keyboard after the search input, without pinning the
+      // exact number of controls in between.
+      await user.tab();
+      expect(searchInput).toHaveFocus();
+
+      for (let i = 0; i < 10 && document.activeElement !== acmeButton; i++) {
+        await user.tab();
+      }
       expect(acmeButton).toHaveFocus();
     });
 
@@ -460,7 +465,7 @@ describe("CustomerUsageView", () => {
       const { container } = render(<CustomerUsageView />);
 
       await waitFor(() => {
-        expect(screen.getByText("Aggregate Usage (All Organizations)")).toBeInTheDocument();
+        expect(screen.getByText("Acme Corp")).toBeInTheDocument();
       });
 
       const results = await axe(container, {
@@ -484,7 +489,8 @@ describe("CustomerUsageView", () => {
 
     it("should show customer loading state accessibly", async () => {
       const user = userEvent.setup();
-      vi.mocked(fetchAmplitudeUsageByOrg).mockImplementation(() => new Promise(() => {}));
+      // Mock orgs carry no Salesforce account ID, so expanding looks subscriptions up by name; keep it pending.
+      vi.mocked(fetchEnterpriseSubscriptionsByName).mockImplementation(() => new Promise(() => {}));
 
       render(<CustomerUsageView />);
 
@@ -494,7 +500,7 @@ describe("CustomerUsageView", () => {
 
       await user.click(screen.getByRole("button", { name: /acme corp/i }));
 
-      expect(screen.getByText("Loading usage data...")).toBeInTheDocument();
+      expect(screen.getByText("Loading subscription data...")).toBeInTheDocument();
     });
   });
 
