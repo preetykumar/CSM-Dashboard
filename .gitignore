@@ -25,3 +25,8 @@ backend/keys/*.pem
 # Build outputs
 frontend/dist/
 backend/dist/
+
+# Test and agent-loop run output
+frontend/test-results/
+frontend/playwright-report/
+.agent-terminal/

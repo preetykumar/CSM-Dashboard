@@ -634,6 +634,15 @@ export class DatabaseServicePg implements IDatabaseService {
     return result.rows as CachedTicket[];
   }
 
+  async getTicketsByIds(ids: number[]): Promise<CachedTicket[]> {
+    if (ids.length === 0) return [];
+    const result = await this.pool.query(
+      "SELECT * FROM tickets WHERE id = ANY($1)",
+      [ids]
+    );
+    return result.rows as CachedTicket[];
+  }
+
   async getAllTickets(): Promise<CachedTicket[]> {
     const result = await this.pool.query("SELECT * FROM tickets ORDER BY updated_at DESC");
     return result.rows as CachedTicket[];

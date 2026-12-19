@@ -521,6 +521,14 @@ export class DatabaseService implements IDatabaseService {
     return this.db.prepare("SELECT * FROM tickets WHERE organization_id = ? AND ticket_type = ? ORDER BY updated_at DESC").all(orgId, ticketType) as CachedTicket[];
   }
 
+  async getTicketsByIds(ids: number[]): Promise<CachedTicket[]> {
+    if (ids.length === 0) return [];
+    const placeholders = ids.map(() => "?").join(",");
+    return this.db
+      .prepare(`SELECT * FROM tickets WHERE id IN (${placeholders})`)
+      .all(...ids) as CachedTicket[];
+  }
+
   async getAllTickets(): Promise<CachedTicket[]> {
     return this.db.prepare("SELECT * FROM tickets ORDER BY updated_at DESC").all() as CachedTicket[];
   }

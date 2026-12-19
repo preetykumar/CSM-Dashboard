@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import type { IDatabaseService, CachedTicket } from "../services/database-interface.js";
 import type { CustomerSummary, CSMPortfolio, PMPortfolio, CSMCustomerSummary, Ticket, Organization, EnhancedCustomerSummary, VelocitySnapshot, ProductBacklog, ModuleSummary, QuarterlySummary } from "../types/index.js";
+import { isMonitorProduct } from "../utils/products.js";
 
 // Admin users who can see all CSM portfolios
 const ADMIN_EMAILS = [
@@ -632,9 +633,8 @@ export function createCachedRoutes(db: IDatabaseService): Router {
     if (!rawProduct) return "Other";
     const product = rawProduct.toLowerCase().trim();
 
-    // axe Monitor
-    if (product.includes("monitor") || product.includes("comply") || product === "30minwarning" ||
-        product.includes("auto_upgrade") || product.includes("auto-upgrade")) {
+    // axe Monitor (shared with the GitHub dev-status filter, see utils/products)
+    if (isMonitorProduct(product)) {
       return "axe Monitor";
     }
 
