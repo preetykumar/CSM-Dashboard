@@ -8,9 +8,21 @@
 import { Router, Request, Response } from "express";
 import type { IDatabaseService, CachedGitHubLink } from "../services/database-interface.js";
 import type { GitHubDevelopmentStatus } from "../types/index.js";
+import { isMonitorProduct, repoIsComply } from "../utils/products.js";
 
 export function createGitHubRoutes(db: IDatabaseService): Router {
   const router = Router();
+
+  // For Axe Monitor tickets, dev-status is scoped to the comply* repos only;
+  // GitHub issues in any other repo are hidden. Non-Monitor tickets are
+  // unaffected. (product is looked up per ticket from the cached tickets.)
+  function filterLinksForProduct(
+    links: CachedGitHubLink[],
+    product: string | null | undefined
+  ): CachedGitHubLink[] {
+    if (!isMonitorProduct(product)) return links;
+    return links.filter((l) => repoIsComply(l.github_repo));
+  }
 
   /**
    * Transform cached database link to API response format
@@ -42,7 +54,10 @@ export function createGitHubRoutes(db: IDatabaseService): Router {
       }
 
       const links = await db.getGitHubLinksByTicketId(ticketId);
-      const githubStatuses = links.map(toGitHubDevelopmentStatus);
+      const [ticket] = await db.getTicketsByIds([ticketId]);
+      const githubStatuses = filterLinksForProduct(links, ticket?.product).map(
+        toGitHubDevelopmentStatus
+      );
 
       res.json({
         ticketId,
@@ -78,10 +93,17 @@ export function createGitHubRoutes(db: IDatabaseService): Router {
 
       const linksMap = await db.getGitHubLinksByTicketIds(validTicketIds);
 
+      // Look up each ticket's product so Monitor tickets can be scoped to comply.
+      const tickets = await db.getTicketsByIds(validTicketIds);
+      const productByTicketId = new Map(tickets.map((t) => [t.id, t.product]));
+
       // Transform to response format
       const response: Record<number, GitHubDevelopmentStatus[]> = {};
       for (const [ticketId, links] of linksMap.entries()) {
-        response[ticketId] = links.map(toGitHubDevelopmentStatus);
+        response[ticketId] = filterLinksForProduct(
+          links,
+          productByTicketId.get(ticketId)
+        ).map(toGitHubDevelopmentStatus);
       }
 
       res.json({ links: response });

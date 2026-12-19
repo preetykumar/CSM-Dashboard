@@ -1,5 +1,14 @@
 # Post-sales Customer Team Portal - Release Notes
 
+## Version 2.3.2
+
+**Release Date:** December 19, 2026
+
+### Axe Monitor tickets show only Monitor dev work
+
+- **GitHub dev status on Axe Monitor tickets is limited to the `comply*` repos** (`comply`, `qa-comply`, `docs-comply`, `comply-on-demand`, …). Linked GitHub issues from other repos no longer appear on Monitor tickets. Tickets for every other product are unchanged.
+- The AI assistant applies the same rule, so its answers about a Monitor ticket's development status match what the dashboard shows.
+
 ## Version 2.3.1
 
 **Release Date:** May 29, 2026

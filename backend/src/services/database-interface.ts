@@ -151,6 +151,7 @@ export interface IDatabaseService {
   getTicketsByProduct(orgId: number, product: string): Promise<CachedTicket[]>;
   getTicketsByModule(orgId: number, product: string, module: string): Promise<CachedTicket[]>;
   getTicketsByType(orgId: number, ticketType: string): Promise<CachedTicket[]>;
+  getTicketsByIds(ids: number[]): Promise<CachedTicket[]>;
   getAllTickets(): Promise<CachedTicket[]>;
   getTicketStats(orgId: number): Promise<TicketStats>;
   getPriorityBreakdown(orgId: number): Promise<PriorityBreakdown>;

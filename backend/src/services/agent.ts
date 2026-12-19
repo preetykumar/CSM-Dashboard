@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { IDatabaseService, CachedTicket, CachedOrganization } from "./database-interface.js";
 import { ZendeskService } from "./zendesk.js";
 import { SalesforceService, RenewalOpportunity } from "./salesforce.js";
+import { isMonitorProduct, repoIsComply } from "../utils/products.js";
 import { v4 as uuidv4 } from "uuid";
 
 // Tool definitions for Claude
@@ -657,6 +658,16 @@ If the user asks about "usage" or "analytics", use the product usage tools to fe
     });
   }
 
+  // Axe Monitor tickets scope their GitHub dev-status to the comply* repos only
+  // (mirrors the /api/github filter so the chatbot stays consistent with the UI).
+  private filterMonitorLinks<T extends { github_repo: string }>(
+    links: T[],
+    product: string | null | undefined
+  ): T[] {
+    if (!isMonitorProduct(product)) return links;
+    return links.filter((l) => repoIsComply(l.github_repo));
+  }
+
   private async toolGetTicketDetails(input: { ticket_id: number }): Promise<string> {
     // Find ticket across all organizations
     const orgs = await this.db.getOrganizations();
@@ -666,8 +677,11 @@ If the user asks about "usage" or "analytics", use the product usage tools to fe
       const ticket = tickets.find((t) => t.id === input.ticket_id);
 
       if (ticket) {
-        // Get GitHub links
-        const githubLinks = await this.db.getGitHubLinksByTicketId(ticket.id);
+        // Get GitHub links (Monitor tickets scoped to comply* repos)
+        const githubLinks = this.filterMonitorLinks(
+          await this.db.getGitHubLinksByTicketId(ticket.id),
+          ticket.product
+        );
 
         return JSON.stringify({
           ticket: {
@@ -703,7 +717,11 @@ If the user asks about "usage" or "analytics", use the product usage tools to fe
   }
 
   private async toolGetGitHubStatus(input: { ticket_id: number }): Promise<string> {
-    const links = await this.db.getGitHubLinksByTicketId(input.ticket_id);
+    const [ticket] = await this.db.getTicketsByIds([input.ticket_id]);
+    const links = this.filterMonitorLinks(
+      await this.db.getGitHubLinksByTicketId(input.ticket_id),
+      ticket?.product
+    );
 
     if (links.length === 0) {
       return JSON.stringify({
