@@ -54,7 +54,7 @@ describe("LoginPage", () => {
       render(<LoginPage />);
       const heading = screen.getByRole("heading", { level: 1 });
       expect(heading).toBeInTheDocument();
-      expect(heading).toHaveTextContent(/zendesk dashboard/i);
+      expect(heading).toHaveTextContent(/customer 360/i);
     });
 
     it("should have accessible button with proper role", async () => {
@@ -379,7 +379,7 @@ describe("LoginPage", () => {
       const textContent = Array.from(textElements).map((el) => el.textContent?.trim());
 
       // Verify logical reading order: title -> subtitle -> instructions -> button -> notice
-      expect(textContent[0]).toMatch(/zendesk dashboard/i);
+      expect(textContent[0]).toMatch(/customer 360/i);
       expect(textContent).toContainEqual(expect.stringMatching(/sign in/i));
     });
   });
@@ -1268,7 +1268,7 @@ describe("LoginPage", () => {
 
     it("should render the login page with heading", () => {
       render(<LoginPage />);
-      expect(screen.getByRole("heading", { name: /zendesk dashboard/i })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /customer 360/i })).toBeInTheDocument();
     });
 
     it("should render the Google sign-in button", () => {

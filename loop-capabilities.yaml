@@ -1,0 +1,13 @@
+# Per-repo loop descriptor for agent-terminal (software-factory spec §28.5.4).
+# test_globs: which files count as tests (the RED gate checks a turn added lines to one).
+# test_command / build_command: guidance for the agent; the engine never runs them.
+# red_check_command: run by the agent in RED turns with the test files it added or changed; prints a
+# version-1 JSON report (see scripts/red-check.mjs).
+test_globs:
+  - frontend/src/**/*.test.ts
+  - frontend/src/**/*.test.tsx
+  - backend/src/**/*.test.ts
+  - frontend/e2e/**/*.spec.ts
+test_command: npm test
+build_command: npm run build
+red_check_command: node scripts/red-check.mjs

@@ -15,7 +15,8 @@
     "dev:backend": "npm run dev --workspace=backend",
     "dev:frontend": "npm run dev --workspace=frontend",
     "build": "npm run build --workspaces",
-    "start": "npm run start --workspace=backend"
+    "start": "npm run start --workspace=backend",
+    "test": "npm run test:run --workspaces"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
